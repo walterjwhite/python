@@ -1,0 +1,62 @@
+name: CI
+
+# Always-on gates plus a merge-pr job that merges the pull request once every
+# gate passes. Set a GH_TOKEN secret (a GitHub token with repo scope) to merge
+# as that user; without it the workflow falls back to the built-in
+# GITHUB_TOKEN, which cannot trigger further workflows.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Nothing external is installed: the sidecar and its tests are stdlib-only,
+  # so each run is a syntax check plus the unit suite on a clean interpreter.
+  check:
+    name: check (python ${{ matrix.version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.version }}
+      - name: Compile all sources
+        run: python -m compileall -q screentime tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  merge-pr:
+    name: Merge PR on success
+    needs: check
+    # Same-repository PRs only: a fork's code must never run with a write token.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      # Check out the base branch so the script itself is trusted code.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+      - name: Merge PR on success
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+        run: bash .github/scripts/merge-pr.sh

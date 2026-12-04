@@ -1,0 +1,6 @@
+# Paths the merge-pr job must never merge on its own: the CI configuration that
+# grants itself write access. Read as gitignore patterns by
+# .github/scripts/merge-pr.sh, so the first match wins.
+.github/no-auto-merge-paths
+.github/workflows/
+.github/scripts/
