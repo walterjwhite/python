@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Keeps the actions/checkout, actions/setup-python and any other pinned
+  # action versions in .github/workflows current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Scans requirements.txt. The project is stdlib-only today, so this entry
+  # stays quiet until pinned dependencies are added there.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

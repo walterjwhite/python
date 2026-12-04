@@ -1,0 +1,3 @@
+# This project is stdlib-only: it has no third-party runtime or test
+# dependencies. This file exists so Dependabot's pip ecosystem has a manifest
+# to scan; add pinned dependencies here as they are introduced.
