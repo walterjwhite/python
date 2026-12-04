@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Keeps the actions/checkout, actions/setup-python and any other pinned
+  # action versions in .github/workflows current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Needs a manifest (requirements.txt or pyproject.toml) to produce updates;
+  # none is committed yet, so this entry is a no-op until one is added.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
